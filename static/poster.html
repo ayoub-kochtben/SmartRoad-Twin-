@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartRoad Twin — Affiche du jumeau numérique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    html,body{margin:0;height:100%;background:#020814;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif;color:#e8f4ff}
+    #stage{position:fixed;inset:0}
+    #stage canvas{display:block}
+    .labels{position:fixed;inset:0;pointer-events:none}
+    .head{position:fixed;left:48px;top:40px;max-width:620px;pointer-events:none}
+    .kick{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#5fd3ff;font-weight:700}
+    h1{font-family:'Space Grotesk',sans-serif;font-size:58px;line-height:1.02;margin:10px 0 10px;font-weight:700;letter-spacing:-1px}
+    h1 span{color:#3fd8ff;text-shadow:0 0 24px rgba(63,216,255,.55)}
+    .sub{font-size:18px;color:#a9c4da;line-height:1.5}
+    .side{position:fixed;bottom:150px;font-family:'Space Grotesk',sans-serif;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;pointer-events:none}
+    .side.real{left:21%;color:#e7dccb}
+    .side.twin{right:20%;color:#3fd8ff;text-shadow:0 0 14px rgba(63,216,255,.6)}
+    .side small{display:block;font-family:'DM Sans',sans-serif;letter-spacing:.3px;text-transform:none;font-weight:500;font-size:13px;color:#8aa8c0;margin-top:4px}
+    .chips{position:fixed;left:48px;right:48px;bottom:40px;display:flex;gap:14px;justify-content:center;pointer-events:none}
+    .chip{border:1px solid rgba(63,216,255,.35);background:rgba(6,24,44,.65);backdrop-filter:blur(6px);border-radius:12px;padding:12px 18px;min-width:180px}
+    .chip b{display:block;font-family:'Space Grotesk',sans-serif;color:#3fd8ff;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}
+    .chip span{font-size:14px;color:#cfe3f3}
+    .callout{font-size:12px;line-height:1.35;color:#dff6ff;background:rgba(4,22,40,.82);border:1px solid rgba(63,216,255,.55);border-left:3px solid #3fd8ff;padding:6px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 0 18px rgba(63,216,255,.25);transform:translateY(-10px)}
+    .callout b{display:block;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#5fd3ff}
+    .callout i{font-style:normal;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
+    .tools{position:fixed;right:28px;top:28px;display:flex;gap:8px}
+    .tools button,.tools a{font:inherit;font-size:13px;font-weight:700;color:#dff6ff;background:rgba(6,24,44,.8);border:1px solid rgba(63,216,255,.45);border-radius:9px;padding:9px 14px;cursor:pointer;text-decoration:none}
+    .tools button:hover,.tools a:hover{background:rgba(20,60,96,.9)}
+    .foot{position:fixed;right:48px;top:96px;text-align:right;font-size:12px;color:#6f8fab;letter-spacing:1px;pointer-events:none}
+    body.export .tools{visibility:hidden}
+    #stage canvas{cursor:grab}
+    #stage canvas:active{cursor:grabbing}
+    .head,.side,.chips,.foot{transition:opacity .4s}
+    body.zoomed .side,body.zoomed .chips,body.zoomed .sub,body.zoomed .foot{opacity:0}
+    body.zoomed .head h1{font-size:34px}
+    .hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);font-size:12px;color:#6f8fab;pointer-events:none}
+    body.zoomed .hint{opacity:1}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="head">
+    <div class="kick">Digital Twin · Infrastructure routière</div>
+    <h1>SmartRoad <span>Twin</span></h1>
+    <div class="sub">La route réelle et sa copie numérique vivante :<br>détection IA, capteurs IoT et simulation dans le temps.</div>
+  </div>
+  <div class="foot">ISIMS · IC DT-P · 2026/2027</div>
+  <div class="side real">Route physique<small>Boulevard 2×2 voies · 1,6 km</small></div>
+  <div class="side twin">Jumeau numérique<small>Synchronisé en temps réel</small></div>
+  <div class="chips">
+    <div class="chip"><b>IA</b><span>Détection des défauts</span></div>
+    <div class="chip"><b>IoT</b><span>Capteurs temps réel</span></div>
+    <div class="chip"><b>Simulation</b><span>Dégradation sur 10 ans</span></div>
+    <div class="chip"><b>3D</b><span>Navigation &amp; inspection</span></div>
+  </div>
+  <div class="hint">Molette : zoom · Glisser : tourner · Clic droit : déplacer · Double-clic : zoomer sur un côté</div>
+  <div class="tools">
+    <a href="/" title="Retour à l'application">← Application</a>
+    <button id="btnZoomReal">🔍 Route réelle</button>
+    <button id="btnZoomTwin">🔍 Jumeau</button>
+    <button id="btnHome">Vue affiche</button>
+    <button id="btnPause">Pause</button>
+    <button id="btnPng">Télécharger en PNG</button>
+  </div>
+  <script type="importmap">
+    { "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module" src="/static/poster.js?v=4"></script>
+</body>
+</html>

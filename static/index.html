@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartRoad Twin — Jumeau numérique routier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=10" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 19h16M7 19l2-6h6l2 6M9 13l1-3h4l1 3" stroke="#7dd3a8" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="5" r="2" fill="#7dd3a8"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">SmartRoad <span>Twin</span></div>
+          <div class="brand-sub">Jumeau numérique routier</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-ic">◈</span>Tableau de bord</button>
+        <button class="nav-item" data-page="twin"><span class="nav-ic">⬡</span>Jumeau numérique <span class="nav-tag">3D</span></button>
+        <button class="nav-item" data-page="inspection"><span class="nav-ic">⌖</span>Inspection & IA</button>
+        <button class="nav-item" data-page="iot"><span class="nav-ic">◉</span>IoT temps réel</button>
+        <button class="nav-item" data-page="simulation"><span class="nav-ic">⟲</span>Simulation</button>
+        <button class="nav-item" data-page="history"><span class="nav-ic">◷</span>Historique</button>
+        <a class="nav-item" href="/static/poster.html" target="_blank" style="text-decoration:none"><span class="nav-ic">✦</span>Affiche du jumeau <span class="nav-tag">↗</span></a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="env-pill"><span class="dot live" id="wsDot"></span><span id="wsLabel">IoT: connexion...</span></div>
+        <div class="user-box">
+          <div class="user-avatar" id="userAvatar">V</div>
+          <div class="user-meta">
+            <div class="user-name" id="userName">Visiteur Démo</div>
+            <div class="user-role" id="userRole">viewer</div>
+          </div>
+          <button class="btn-ghost small" id="btnLoginOpen" title="Connexion">↪</button>
+        </div>
+        <div class="demo-note">Données de démonstration. Les mesures IoT et certaines observations sont <b>simulées</b>.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="page-kicker">Plateforme de surveillance & aide à la décision</div>
+          <h1 class="page-title" id="pageTitle">Tableau de bord</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="segment-picker">
+            <label>Segment</label>
+            <select id="globalSegment"></select>
+          </div>
+          <div class="clock" id="clock"></div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Routes / Segments</div>
+            <div class="kpi-value" id="kpiRoutes">-</div>
+            <div class="kpi-sub" id="kpiSegments">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Défauts détectés</div>
+            <div class="kpi-value" id="kpiDefects">-</div>
+            <div class="kpi-sub" id="kpiDefectsSub">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Inspections</div>
+            <div class="kpi-value" id="kpiInspections">-</div>
+            <div class="kpi-sub">historique conservé</div>
+          </div>
+          <div class="kpi-card accent">
+            <div class="kpi-label">Capteurs IoT</div>
+            <div class="kpi-value" id="kpiSensors">-</div>
+            <div class="kpi-sub" id="kpiIotStatus">flux simulé</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>État des segments</h2>
+              <span class="badge muted">Indicateur expérimental</span>
+            </div>
+            <div class="panel-body" id="segmentHealthList"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Alertes & priorités</h2>
+              <span class="badge" id="alertCount">0</span>
+            </div>
+            <div class="panel-body alerts-list" id="alertsList"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Détections récentes</h2>
+            <span class="badge muted">IA + validation humaine</span>
+          </div>
+          <div class="panel-body">
+            <table class="table" id="recentDefectsTable">
+              <thead><tr><th>ID</th><th>Segment</th><th>Classe</th><th>Sévérité</th><th>Confiance</th><th>Statut</th><th>Source</th><th>Date</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWIN -->
+      <section class="page" id="page-twin">
+        <div class="tw-statusbar">
+          <div class="tsb-item"><span class="sync-dot" id="twSyncDot"></span><b id="twSyncLabel">Connexion…</b><span class="muted" id="twSyncAge"></span></div>
+          <div class="tsb-sep"></div>
+          <div class="tsb-item"><span class="mode-pill live" id="twModePill">LIVE</span></div>
+          <div class="tsb-sep"></div>
+          <div class="tsb-item"><span class="muted">État global de la route</span><b id="twNetPci">—</b></div>
+          <div class="tsb-sep"></div>
+          <div class="tsb-item wx" id="twWeather" title="Météo réelle — Open-Meteo"><span class="wx-ic">☁</span><span class="muted">Météo Tunis…</span></div>
+          <div class="tsb-grow"></div>
+          <div class="tsb-item src-osm" title="Tracé, bâtiments et rues : OpenStreetMap">Carte : © OpenStreetMap · Météo : Open-Meteo</div>
+        </div>
+
+        <div class="tw-layout">
+          <div class="tw-viewport">
+            <div id="tw3d" class="tw3d"></div>
+            <div class="tw-loading" id="twLoading"><div class="spinner"></div><span>Construction du jumeau numérique…</span></div>
+            <div class="tw-ov tw-seg-tabs" id="twSegTabs"></div>
+            <div class="tw-ov tw-layers" id="twLayers">
+              <button class="ov-head" id="twLayersToggle"><span>Calques & filtres</span><i>▾</i></button>
+              <div class="ov-body">
+                <label><input type="checkbox" data-layer="defects" checked> Défauts</label>
+                <label><input type="checkbox" data-layer="sensors" checked> Capteurs IoT & liaisons</label>
+                <label><input type="checkbox" data-layer="traffic" checked> Véhicules (simulés)</label>
+                <label><input type="checkbox" data-layer="density"> Densité du trafic</label>
+                <label><input type="checkbox" data-layer="heatmap"> Santé de la route</label>
+                <label><input type="checkbox" data-layer="environment" checked> Bâtiments & végétation</label>
+                <div class="ov-title">Gravité</div>
+                <div class="ov-chips" id="twSevChips"><button class="chip on" data-sev="high">Grave</button><button class="chip on" data-sev="medium">Moyen</button><button class="chip on" data-sev="low">Faible</button></div>
+                <div class="ov-title">Type</div>
+                <div class="ov-chips" id="twClsChips"><button class="chip on" data-cls="D40">Nids-de-poule</button><button class="chip on" data-cls="D00,D10">Fissures</button><button class="chip on" data-cls="D20">Faïençage</button></div>
+              </div>
+            </div>
+            <div class="tw-ov tw-views">
+              <button data-view="network" title="Vue d'ensemble du boulevard">Vue d'ensemble</button>
+              <button data-view="segment" title="Cadrer le segment sélectionné">Segment</button>
+              <button data-view="top" title="Vue de dessus">Vue de dessus</button>
+              <button data-view="street" title="Vue à hauteur de piéton">Vue rue</button>
+              <button data-view="drive" id="twDriveBtn" title="Inspection virtuelle embarquée">▶ Parcours virtuel</button>
+            </div>
+            <div class="tw-ov tw-legend">
+              <div class="lg-row"><i style="background:#ef6b4f"></i>Défaut grave</div>
+              <div class="lg-row"><i style="background:#e9c547"></i>Défaut moyen</div>
+              <div class="lg-row"><i style="background:#4fb3ff"></i>À vérifier</div>
+              <div class="lg-row"><i style="background:#b28dff"></i>Défaut projeté</div>
+              <div class="lg-scale"><span>Santé</span><div class="lg-grad"></div></div>
+            </div>
+            <div class="tw-drive-hud" id="twDriveHud"></div>
+            <div class="tw-tooltip" id="twTooltip"></div>
+            <div class="tw-timebar">
+              <button class="tb-btn live" id="twLiveBtn" title="Revenir au temps réel">● LIVE</button>
+              <button class="tb-btn" id="twPlayBtn" title="Rejouer l'historique">▶</button>
+              <div class="tb-track">
+                <div class="tb-future"></div>
+                <input type="range" id="twTime" min="0" max="1000" value="700" step="1" />
+                <div class="tb-marks" id="twTimeMarks"></div>
+                <div class="tb-scale"><span style="left:0">Passé</span><span style="left:70%">Auj.</span><span style="left:85%">+5 a</span><span style="left:100%">+10 a</span></div>
+              </div>
+              <div class="tb-scn" id="twScnToggle"><button class="on" data-scn="do_nothing">Sans entretien</button><button data-scn="best">Avec entretien</button></div>
+              <div class="tb-label" id="twTimeLabel">Temps réel</div>
+            </div>
+          </div>
+
+          <aside class="tw-side">
+            <div class="panel tw-state">
+              <div class="panel-head">
+                <div>
+                  <div class="kicker" id="twStateRoad">—</div>
+                  <h2 id="twStateName">—</h2>
+                </div>
+                <span class="badge" id="twStatePriority">—</span>
+              </div>
+              <div class="panel-body">
+                <div class="gauge-row">
+                  <svg class="gauge" viewBox="0 0 120 80" id="twGauge">
+                    <path d="M12 70 A48 48 0 0 1 108 70" class="g-bg"/>
+                    <path d="M12 70 A48 48 0 0 1 108 70" class="g-val" id="twGaugeArc"/>
+                    <text x="60" y="58" text-anchor="middle" class="g-num" id="twGaugeNum">—</text>
+                    <text x="60" y="74" text-anchor="middle" class="g-lbl">PCI</text>
+                  </svg>
+                  <div class="gauge-meta">
+                    <div class="cond-label" id="twCondLabel">—</div>
+                    <div class="muted small" id="twCondSub">—</div>
+                  </div>
+                </div>
+                <div class="kpi-mini">
+                  <div title="Probabilité de défaillance × conséquence (trafic)"><span>Risque</span><b id="twRisk">—</b></div>
+                  <div title="Années avant l'état critique si on ne fait rien"><span>Avant état critique</span><b id="twRul">—</b></div>
+                  <div><span>Défauts</span><b id="twDefects">—</b></div>
+                  <div><span>Capteurs actifs</span><b id="twSensors">—</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel tw-inspector">
+              <div class="panel-head"><h2>Inspecteur</h2><span class="badge muted" id="twInspType">—</span></div>
+              <div class="panel-body" id="twInspector">
+                <div class="muted">Cliquez sur un défaut, un capteur ou un segment dans la scène 3D ou sur la carte.</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="tw-grid3">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Carte</h2>
+            </div>
+            <div class="panel-body no-pad"><div id="twMap" class="tw-map"></div></div>
+          </div>
+          <div class="panel tw-forecast">
+            <div class="panel-head">
+              <h2 id="twFcTitle">Prévision sur 10 ans</h2>
+              <span class="badge warn">Simulation</span>
+            </div>
+            <div class="panel-body">
+              <div class="scn-tabs" id="twScnTabs"></div>
+              <div class="fc-chart"><canvas id="twForecastChart"></canvas></div>
+              <div class="fc-reco" id="twReco"></div>
+            </div>
+          </div>
+          <div class="panel tw-events">
+            <div class="panel-head">
+              <h2>Événements en direct</h2>
+              <button class="btn small primary" id="twFeedBtn">▶ Démarrer le live</button>
+            </div>
+            <div class="panel-body evt-list" id="twEvents"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- INSPECTION -->
+      <section class="page" id="page-inspection">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Nouvelle inspection</h2><span class="badge muted">Import image + analyse IA</span></div>
+            <div class="panel-body">
+              <div class="form-row">
+                <label>Segment</label>
+                <select id="inspSegment"></select>
+              </div>
+              <div class="form-row">
+                <label>Opérateur</label>
+                <input id="inspOperator" type="text" placeholder="Nom de l'opérateur" />
+              </div>
+              <div class="form-row">
+                <label>Image d'inspection (jpg/png/bmp/webp, max 15 Mo)</label>
+                <input id="inspFile" type="file" accept="image/*" />
+              </div>
+              <div class="form-row">
+                <label>Seuil de confiance <span id="confVal" class="muted">0.35</span></label>
+                <input id="confThreshold" type="range" min="0.1" max="0.9" step="0.05" value="0.35" />
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="btnRunInspection">Lancer l'analyse</button>
+                <button class="btn" id="btnUseSample">Utiliser une image de démo</button>
+              </div>
+              <div class="hint-box">
+                <b>Pipeline :</b> vérification du fichier → analyse OpenCV → détections (classe, confiance, bbox) → validation humaine → mise à jour du jumeau numérique.
+                <br><span class="muted">Le détecteur intégré est un prototype heuristique OpenCV. L'architecture supporte un modèle YOLO (ex. RDD2022) en remplacement.</span>
+              </div>
+              <div id="inspStatus" class="status-msg"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Résultat de détection</h2><span class="badge" id="detCount">0 détection(s)</span></div>
+            <div class="panel-body">
+              <div class="detect-canvas-wrap">
+                <canvas id="detectCanvas" class="detect-canvas"></canvas>
+                <div class="empty-overlay" id="detectEmpty">Aucune image analysée. Importez une image et lancez l'analyse.</div>
+              </div>
+              <div id="modelInfo" class="model-info muted"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Détections à valider</h2><span class="badge muted">La validation humaine met à jour le jumeau numérique</span></div>
+          <div class="panel-body">
+            <table class="table" id="detectionsTable">
+              <thead><tr><th>ID</th><th>Classe</th><th>Confiance</th><th>Sévérité</th><th>Statut</th><th>Position approx.</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- IOT -->
+      <section class="page" id="page-iot">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Flux IoT (simulé)</h2>
+              <div class="row-actions">
+                <span class="badge" id="iotRunBadge">EN COURS</span>
+                <button class="btn small" id="btnToggleIot">Pause/Reprise</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="sensor-cards" id="sensorCards"></div>
+              <div class="hint-box" style="margin-top:12px">
+                <b>Source :</b> simulateur MQTT-like intégré (démonstration). Format: <code>{sensorId, roadSegmentId, timestamp, measurements{vibration, temperature, humidity, trafficLevel}}</code>. Les valeurs sont <b>simulées</b> et ne prouvent pas un défaut structurel.
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Mesures en temps réel</h2><span class="badge muted">Dernières valeurs reçues</span></div>
+            <div class="panel-body">
+              <canvas id="iotChart" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Derniers messages capteurs</h2></div>
+          <div class="panel-body">
+            <table class="table" id="iotTable">
+              <thead><tr><th>Horodatage</th><th>Capteur</th><th>Segment</th><th>Vibration</th><th>Température</th><th>Humidité</th><th>Trafic</th><th>Source</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIMULATION -->
+      <section class="page" id="page-simulation">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Simuler une intervention</h2><span class="badge muted">État simulé — n'efface pas l'historique réel</span></div>
+            <div class="panel-body">
+              <div class="form-row">
+                <label>Segment</label>
+                <select id="simSegment"></select>
+              </div>
+              <div class="form-row">
+                <label>Type d'intervention</label>
+                <select id="simAction">
+                  <option value="Réparation nid-de-poule">Réparation nid-de-poule</option>
+                  <option value="Traitement fissure">Traitement fissure</option>
+                  <option value="Inspection complémentaire">Inspection complémentaire</option>
+                  <option value="Réparation complète du segment">Réparation complète du segment</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Cibler un défaut confirmé (optionnel)</label>
+                <select id="simDefect"><option value="">— Tous / selon action —</option></select>
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="btnRunSim">Lancer la simulation</button>
+              </div>
+              <div class="hint-box">
+                La simulation calcule un <b>état simulé</b> avant/après selon des règles documentées. Les observations réelles et l'historique sont conservés. Aucun diagnostic réglementaire.
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Résultat avant / après</h2></div>
+            <div class="panel-body" id="simResult">
+              <div class="muted">Aucune simulation lancée.</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Simulations récentes</h2></div>
+          <div class="panel-body">
+            <table class="table" id="simTable">
+              <thead><tr><th>Date</th><th>Segment</th><th>Scénario</th><th>Score avant</th><th>Score après</th><th>Coût estimé</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="page" id="page-history">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Historique du segment</h2>
+            <div class="row-actions">
+              <select id="historySegment" style="min-width:260px"></select>
+              <button class="btn small" id="btnRefreshHistory">Rafraîchir</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="history-timeline" id="historyTimeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>SmartRoad Twin — Prototype MVP académique. Données réelles, simulées et estimées sont distinguées dans l'interface.</div>
+        <div class="muted">Stack: FastAPI + SQLite + OpenCV + Leaflet + Three.js + Chart.js</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Login modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Connexion</h3>
+        <button class="btn-ghost" id="btnLoginClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="margin-top:0">Comptes de démonstration (mot de passe indiqué) :</p>
+        <div class="demo-accounts">
+          <button class="demo-account" data-email="admin@smartroad.local" data-pass="admin123"><b>Admin</b><span>admin@smartroad.local / admin123</span></button>
+          <button class="demo-account" data-email="operator@smartroad.local" data-pass="operator123"><b>Opérateur</b><span>operator@smartroad.local / operator123</span></button>
+          <button class="demo-account" data-email="manager@smartroad.local" data-pass="manager123"><b>Gestionnaire</b><span>manager@smartroad.local / manager123</span></button>
+        </div>
+        <div class="form-row"><label>Email</label><input id="loginEmail" type="email" value="operator@smartroad.local" /></div>
+        <div class="form-row"><label>Mot de passe</label><input id="loginPass" type="password" value="operator123" /></div>
+        <div id="loginMsg" class="status-msg"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="btnLogin">Se connecter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="twToasts"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="importmap">
+    { "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script src="/static/app.js?v=10"></script>
+  <script type="module" src="/static/twin.js?v=10"></script>
+</body>
+</html>
