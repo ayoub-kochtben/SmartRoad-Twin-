@@ -164,7 +164,7 @@ python -m app.osm_import --fetch
 app/            FastAPI backend (API, database, AI detector, twin engine, IoT simulator, OSM & weather)
 static/         Frontend (dashboard, 3D twin, poster)
 data/osm/       OpenStreetMap extract of Avenue Habib Bourguiba
-docs/           Screenshots and demo video
+docs/           Screenshots, demo video and certificate
 run.py          Entry point
 requirements.txt
 SmartRoad_Twin_Cahier_des_Charges.md   Project specification (French)
@@ -186,6 +186,24 @@ SmartRoad_Twin_Cahier_des_Charges.md   Project specification (French)
 - Robust JWT auth and strict backend RBAC
 - PDF / CSV report export
 - Automated tests and CI
+
+## Certification
+
+This project builds on the **Introduction to Digital Twins** course completed on LinkedIn Learning (December 18, 2026).
+
+| | |
+|---|---|
+| **Course** | Introduction to Digital Twins |
+| **Platform** | LinkedIn Learning |
+| **Completed by** | Ayoub Kochtben |
+| **Date** | December 18, 2026 |
+| **Skills covered** | AI agents · Technology solutions · Artificial intelligence (AI) |
+| **CPE credit** | 3.00 (NASBA, field of study: Information Technology) |
+| **Certificate ID** | `a9cce874c8d784bf07205e9f4f2d8607484bb6e51583a6c841a8ecc00d4dff63` |
+
+[![Introduction to Digital Twins certificate (LinkedIn Learning)](docs/certificates/linkedin-learning-introduction-to-digital-twins.png)](docs/certificates/linkedin-learning-introduction-to-digital-twins.pdf)
+
+PDF version: [docs/certificates/linkedin-learning-introduction-to-digital-twins.pdf](docs/certificates/linkedin-learning-introduction-to-digital-twins.pdf)
 
 ## Credits
 
