@@ -8,9 +8,9 @@
 
 ## Demo video
 
-[![Watch the full SmartRoad Twin demo](docs/demo/demo-thumbnail.jpg)](docs/demo/smartroad-twin-demo.mp4)
+https://github.com/user-attachments/assets/23b1a4de-426d-47a2-bb12-954335ffb347
 
-▶️ **[Watch the full demo (MP4, ~2 min)](docs/demo/smartroad-twin-demo.mp4)**
+Full-resolution file: [docs/demo/smartroad-twin-demo.mp4](docs/demo/smartroad-twin-demo.mp4)
 
 ---
 
