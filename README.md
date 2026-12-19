@@ -49,7 +49,6 @@ SmartRoad Twin closes the loop between the **physical road** and its **digital c
 7. Compute an explainable road-condition index (PCI)
 8. Simulate maintenance strategies and project the road's condition up to 10 years ahead, while keeping the real history intact
 
-> **Transparency:** demo data, IoT measurements and simulations are clearly labeled as such. The built-in detector is a heuristic OpenCV prototype, not a certified model. The architecture is designed so a trained YOLO model (e.g. on RDD2022) can be plugged in with the same output contract.
 
 ## Key features
 
@@ -198,8 +197,5 @@ This project builds on the **Introduction to Digital Twins** course completed on
 
 PDF version: [docs/certificates/linkedin-learning-introduction-to-digital-twins.pdf](docs/certificates/linkedin-learning-introduction-to-digital-twins.pdf)
 
-## Credits
 
-- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
-- Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
 
