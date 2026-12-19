@@ -3,7 +3,7 @@
 **A living digital twin of a real urban road.** SmartRoad Twin combines AI defect detection, simulated IoT sensors, real weather data and 10-year degradation forecasting in an interactive 3D city model of **Avenue Habib Bourguiba, Tunis**, built from OpenStreetMap.
 
 ![Physical road vs. digital twin](docs/screenshots/poster-physical-vs-twin.jpg)
-
+.
 ---
 
 ## Demo video
