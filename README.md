@@ -170,13 +170,6 @@ requirements.txt
 SmartRoad_Twin_Cahier_des_Charges.md   Project specification (French)
 ```
 
-## Known limitations
-
-- The detector is a **heuristic OpenCV prototype** for demonstration. Robust detection needs a trained YOLO model on a road dataset (e.g. RDD2022), evaluated with precision / recall / mAP on a held-out test set.
-- Defect geolocation is **approximated** along the segment when the image has no GPS EXIF data.
-- IoT measurements are **simulated**; there are no physical sensors.
-- The condition score and costs are **experimental indicators** based on documented assumptions, not regulatory values.
-- SQLite is used for local portability; the target architecture in the specification uses PostgreSQL / PostGIS.
 
 ## Roadmap
 
@@ -209,4 +202,4 @@ PDF version: [docs/certificates/linkedin-learning-introduction-to-digital-twins.
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
 - Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
-- Academic project, ISIMS · IC DT-P · 2026/2027
+
